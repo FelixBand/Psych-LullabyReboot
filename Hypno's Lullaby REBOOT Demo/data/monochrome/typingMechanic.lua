@@ -11,6 +11,15 @@
 -- Right key = next letter, wrong key = the letter shakes and you lose 0.5 s. Whole word = Celebi returns.
 -- Time up = Celebi bursts: 1st fail splits the health bar + brings the foreground eyes, 2nd fail = instant death.
 
+-- Baby mode (Mechanics setting = Baby): the game types for you, like LullabyBabyTypingPlayer in the original.
+-- The original's bot waits 0.2-1.2 s per key and picks a wrong key 25% of the time, which is slower than the time limit
+-- (0.4 s per letter) and fails often. These defaults can't fail; set them back to 0.2 / 1.2 / 0.75 for the original bot.
+local BABY_MODE = false
+local BABY_WAIT_MIN, BABY_WAIT_MAX = 0.12, 0.25   -- seconds between the bot's key presses
+local BABY_SUCCESS_CHANCE = 1.0                   -- chance a press is the right letter
+local BABY_GRACE = 0.3                            -- seconds after the letters light up before a player key can interrupt it
+local babyWait, babyElapsed, babyGrace, babyStopped = 0, 0, 0, false
+
 local function getPlaysAsBF() -- returns true if not playing Psych Online for PE compat :)))
     if type(_G.playsAsBF) == "function" then
         local result = _G.playsAsBF()
@@ -94,7 +103,45 @@ local letterShake = {}
 local wordLists = {}
 local usedWords = {}
 
+function sendTypedAlert(success, word) -- cool for PEO
+    if not isRoomConnected() then return end
+
+    local player = getPlayerSelf()
+    local playerName = player.name
+
+    if success then
+        sendMessage('typedAlert',
+            playerName .. ' successfully typed "' .. word .. '"!')
+    else
+        sendMessage('typedAlert',
+            playerName .. ' failed to type "' .. word .. '"!')
+    end
+end
+
+function onCustomMessage(messageType, message)
+    if messageType == 'typedAlert' then
+        debugPrint(message)
+    end
+end
+
+local function babyReset()
+    babyElapsed = 0
+    babyWait = BABY_WAIT_MIN + getRandomFloat(0, 1) * (BABY_WAIT_MAX - BABY_WAIT_MIN)
+end
+
 function onCreate()
+    addHaxeLibrary('GameClient', 'online')
+
+    runHaxeCode([[
+        createCallback('sendChatMessage', function(message:String) {
+            if (GameClient.isConnected()) {
+                GameClient.send('chat', message);
+            }
+        });
+    ]])
+
+    if getModSetting('mechanics') == 'Baby' then BABY_MODE = true end
+
     makeAnimatedLuaSprite('celebi', 'monochrome/celebi', celebiX, celebiY)
     addAnimationByPrefix('celebi', 'idle', 'idle', 24, true)
     addAnimationByPrefix('celebi', 'rise', 'rise', 24, false)
@@ -182,17 +229,27 @@ local function endTyping(passed)
         stopSound('celebiFail')
         playAnim('celebi', 'pass', true)
         animEndTimer('celebihide', 'celebi')
+
+        local playerName = getPlayerSelf().name
+
+        sendChatMessage('successfully typed "' .. currentWord .. '"!')
+
         return
     end
 
     cancelTween('celebiGrowX')
     cancelTween('celebiGrowY')
     cancelTween('celebiColor')
+
     if not celebiFailing then
         celebiFailing = true
         playSound('celebiFail', 1, 'celebiFail')
         playAnim('celebi', 'fail', true)
         animEndTimer('celebihide', 'celebi')
+
+        local playerName = getPlayerSelf().name
+
+        sendChatMessage('failed to type "' .. currentWord .. '"!')
     end
 
     failCount = failCount + 1
@@ -378,6 +435,8 @@ function onTimerCompleted(tag)
         end
         setTypingProgress(1)
         runTimer('stun player', 0.85)
+        babyStopped, babyGrace = false, BABY_GRACE
+        babyReset()
 
         -- Celebi grows and brightens until the time is up
         doTweenScale('celebiGrow', 'celebi', celebiEndScale, typingLimit, 'quadIn')
@@ -456,23 +515,53 @@ function onUpdate(elapsed)
         lastSecond = second
     end
 
-    -- typing (one key per frame)
-    for k = 97, 122 do
-        local key = string.char(k)
-        if keyboardJustPressed(string.upper(key)) then
-            if string.upper(key) == currentLetterToType then
-                letterFinished(typingProgress)
-                setTypingProgress(typingProgress + 1)
-                if typingProgress > wordLength then
-                    endTyping(true)
-                end
-            else
-                letterShake[typingProgress] = 0
-                setProperty('unownLetter'..typingProgress..'.color', getColorFromHex('333333'))
-                doTweenColor('wrongLetter'..typingProgress, 'unownLetter'..typingProgress, 'FFFFFF', 0.3, 'quadOut')
-                typingPenalty = typingPenalty + mistakePenalty
+    -- one typed letter (from the player or from baby mode)
+    local function pressLetter(letter)
+        if letter == currentLetterToType then
+            letterFinished(typingProgress)
+            setTypingProgress(typingProgress + 1)
+            if typingProgress > wordLength then
+                endTyping(true)
             end
+        else
+            letterShake[typingProgress] = 0
+            setProperty('unownLetter'..typingProgress..'.color', getColorFromHex('333333'))
+            doTweenColor('wrongLetter'..typingProgress, 'unownLetter'..typingProgress, 'FFFFFF', 0.3, 'quadOut')
+            typingPenalty = typingPenalty + mistakePenalty
+        end
+    end
+
+    -- typing (one key per frame)
+    local playerPressed = false
+    for k = 97, 122 do
+        local key = string.upper(string.char(k))
+        if keyboardJustPressed(key) then
+            playerPressed = true
+            pressLetter(key)
             break
+        end
+    end
+
+    -- baby mode / botplay: the game types. In baby mode any key the player presses (after a short grace period) takes over
+    -- for this word; botplay never gets interrupted.
+    local botplay = getProperty('cpuControlled') == true
+    if (BABY_MODE or botplay) and canType then
+        if babyGrace > 0 then
+            babyGrace = babyGrace - elapsed
+        elseif playerPressed and not botplay then
+            babyStopped = true
+        end
+        if not babyStopped and not playerPressed then
+            babyElapsed = babyElapsed + elapsed
+            if babyElapsed >= babyWait then
+                local letter = currentLetterToType
+                if letter == nil or letter == '' or getRandomFloat(0, 1) >= BABY_SUCCESS_CHANCE then
+                    -- a wrong key: any other letter
+                    repeat letter = string.char(getRandomInt(65, 90)) until letter ~= currentLetterToType
+                end
+                pressLetter(letter)
+                babyReset()
+            end
         end
     end
 end

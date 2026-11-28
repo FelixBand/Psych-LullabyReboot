@@ -214,7 +214,7 @@ local function updateHitTime(ms)
 	local measure, tc = measureAtMs(ms)
 	local nextMeasure = math.floor((measure + 0.5) / 0.5 + 0.5) * 0.5 -- snapped(measure + 0.5, 0.5)
 	nextHitMs = tc.ms + tc.per * (nextMeasure - tc.measure)
-	babyNextHit = nextHitMs + (math.random() * 300 - 150)
+	babyNextHit = nextHitMs + (getRandomFloat(0,1) * 300 - 150)
 end
 
 local function godotRotation(ms)
@@ -596,9 +596,9 @@ local function updateHud(elapsed, ms)
 	if started then
 		local measure = measureAtMs(ms)
 		local strength = 4.0
-		local nx = math.sin(measure * 2 * math.pi) * (strength * 0.75) + math.random() * 0.5
+		local nx = math.sin(measure * 2 * math.pi) * (strength * 0.75) + getRandomFloat(0,1) * 0.5
 		local ny = math.cos(timePassed) * (strength * 0.8) + math.sin(timePassed) * (strength * 0.8)
-		ny = ny + sampleKeys(Y_OFFSET_KEYS, t + SONG_TIME_OFFSET) + math.random() * 0.5
+		ny = ny + sampleKeys(Y_OFFSET_KEYS, t + SONG_TIME_OFFSET) + getRandomFloat(0,1) * 0.5
 		local ratio = 1 - 0.1 ^ elapsed
 		anchorX = lerp(anchorX, nx, ratio)
 		anchorY = lerp(anchorY, ny, ratio)
