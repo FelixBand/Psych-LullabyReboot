@@ -7,7 +7,7 @@
 		"value": "Normal",
 		"format": "%v",
 
-		"options": ["Normal", "Hell", "Baby"]
+		"options": ["Normal", "Baby"]
 	}
 ]
 

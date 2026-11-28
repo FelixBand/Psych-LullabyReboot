@@ -68,11 +68,11 @@ local function validateFastPath(rh)
     applyClip(20, rh)
     local b = drawnWidth()
     local ok = type(a) == 'number' and type(b) == 'number' and a > b
-    if ok then
-        debugPrint('[monohud] health mask: fast path OK')
-    else
-        debugPrint('[monohud] health mask: fast path failed (drawn ' .. tostring(a) .. ' vs ' .. tostring(b) .. '), using fallback')
-    end
+    -- if ok then
+    --     debugPrint('[monohud] health mask: fast path OK')
+    -- else
+    --     debugPrint('[monohud] health mask: fast path failed (drawn ' .. tostring(a) .. ' vs ' .. tostring(b) .. '), using fallback')
+    -- end
     return ok
 end
 

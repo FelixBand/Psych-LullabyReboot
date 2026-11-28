@@ -734,6 +734,9 @@ function onEvent(name, value1, value2)
 end
 
 function onCreatePost()
+	if getModSetting('mechanics') == 'Baby' then
+		BABY_MODE = true
+	end
 	if TRANCE_GF_CHARACTER then addCharacterToList(TRANCE_GF_CHARACTER, GF_CHAR_TYPE == 'bf' and 'boyfriend' or 'girlfriend') end
 	setupHud()
 	setupHand()

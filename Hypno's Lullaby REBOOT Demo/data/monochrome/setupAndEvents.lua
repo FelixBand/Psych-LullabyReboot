@@ -91,7 +91,7 @@ function onCreate()
     jump2offsets[1] = getProperty('jumpscareP2.offset.x')
     jump2offsets[2] = getProperty('jumpscareP2.offset.y')
 
-    debugPrint(jump2offsets) -- just workkkkk
+    --debugPrint(jump2offsets) -- just workkkkk
 
     -- blood splatters on gold and bf's blood characters
     makeAnimatedLuaSprite('goldbloodsplatter', 'characters/gold/gold_blood_splatter', 100, 50)
@@ -148,7 +148,7 @@ function onCreatePost()
 
     triggerEvent('Camera Follow Pos', '183', '312')
 
-    debugPrint(getPlaysAsBF())
+    --debugPrint(getPlaysAsBF())
 
     if getPlaysAsBF() then -- hide opponent strums if not playing as opponent
         for i = 0,getProperty('opponentStrums.length') - 1 do

@@ -1,5 +1,5 @@
 local dir = 'safety_lullaby/cutscenes/intro/'
-luaDebugMode = true
+--luaDebugMode = true
 
 function onCreate()
     setProperty('camHUD.alpha', 0.0001)
