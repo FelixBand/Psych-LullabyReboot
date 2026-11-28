@@ -1,1 +1,1 @@
-https://github.com/FelixBand/Psych-LullabyReboot/archive/refs/heads/main.zip
+https://github.com/FelixBand/Psych-LullabyReboot/releases/download/continuous/Hypnos-Lullaby-REBOOT.zip
