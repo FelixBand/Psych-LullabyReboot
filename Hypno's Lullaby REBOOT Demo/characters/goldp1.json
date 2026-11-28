@@ -2,76 +2,76 @@
 	"animations": [
 		{
 			"loop": false,
-			"offsets": [150, -44],
+			"offsets": [-3, -2],
 			"anim": "singLEFT",
 			"fps": 24,
-			"name": "mono_left",
+			"name": "Mono left",
 			"indices": []
 		},
 		{
 			"loop": false,
-			"offsets": [1, -42],
+			"offsets": [-42, -105],
 			"anim": "singDOWN",
 			"fps": 24,
-			"name": "mono_down",
+			"name": "Mono down",
 			"indices": []
 		},
 		{
 			"loop": false,
-			"offsets": [83, 337],
+			"offsets": [-52, 119],
 			"anim": "singUP",
 			"fps": 24,
-			"name": "mono_up",
+			"name": "Mono up",
 			"indices": []
 		},
 		{
 			"loop": true,
-			"offsets": [0, 0],
+			"offsets": [-1, 1],
 			"anim": "idle",
 			"fps": 24,
-			"name": "mono_idle",
+			"name": "Mono idle",
 			"indices": []
 		},
 		{
-			"offsets": [33, 40],
+			"offsets": [1, -1],
 			"loop": false,
 			"fps": 24,
 			"anim": "singRIGHT",
 			"indices": [],
-			"name": "mono_right"
+			"name": "Mono right"
 		},
 		{
-			"offsets": [33, 40],
+			"offsets": [1, -1],
 			"loop": false,
 			"fps": 24,
 			"anim": "jumpscareEnd",
 			"indices": [15, 16, 17, 18, 19, 20, 21],
-			"name": "mono_right"
+			"name": "Mono right"
 		},
 		{
 			"loop": false,
-			"offsets": [11, -30],
+			"offsets": [-142, -249],
 			"anim": "sing",
 			"fps": 24,
 			"name": "mono_backshot_sing",
 			"indices": []
 		},
 		{
-			"offsets": [-110, -45],
+			"offsets": [-258, -258],
 			"indices": [],
 			"fps": 24,
 			"anim": "idle-alt",
 			"loop": true,
-			"name": "mono_body_rip_idle"
+			"name": "Mono body rip idle"
 		}
 	],
 	"vocals_file": "",
 	"no_antialiasing": false,
 	"image": "characters/gold/goldp1",
-	"position": [-227, -73],
-	"healthicon": "dad",
+	"position": [-377, -292],
+	"healthicon": "gold",
 	"flip_x": false,
-	"healthbar_colors": [175, 102, 206],
+	"healthbar_colors": [255, 255, 255],
 	"camera_position": [0, 0],
 	"sing_duration": 8,
 	"scale": 1.125,
