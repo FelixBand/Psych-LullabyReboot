@@ -38,6 +38,7 @@ end
 local LR_RECORD = true
 local lrOnline = type(_G.playsAsBF) == 'function'      -- Psych Online
 local lrReplaying = false
+local lrHasData = false                              -- the replay was recorded with these scripts (has an INIT marker)
 local lrEvents = {}                                    -- { {t = ms, kind = 'KEY', payload = 'A'}, ... } in recorded order
 
 local function lrRecord(t, kind, payload)
@@ -68,7 +69,9 @@ local function lrLoad()
     local s = getVar('lrRows')
     for row in string.gmatch(type(s) == 'string' and s or '', '[^\n]+') do
         local t, kind, payload = string.match(row, '^([^|]+)|LR:(%a+):(.*)$')
-        if t then table.insert(lrEvents, { t = tonumber(t), kind = kind, payload = payload }) end
+        if t then
+            if kind == 'INIT' then lrHasData = true else table.insert(lrEvents, { t = tonumber(t), kind = kind, payload = payload }) end
+        end
     end
     debugPrint('[Lullaby replay] ' .. #lrEvents .. ' recorded mechanic events found')
 end
@@ -182,7 +185,11 @@ end
 -- the ReplayPlayer is created after onCreate but before onCreatePost, so the recorded data can only be read here
 function onCreatePost()
     lrLoad()
-    if lrReplaying then lrBuildChallenges() end
+    lrRecord(0, 'INIT', 1)
+    if lrReplaying then
+        BABY_MODE = false           -- the viewer's own baby mode must not touch a replay
+        lrBuildChallenges()
+    end
 end
 
 function onCreate()

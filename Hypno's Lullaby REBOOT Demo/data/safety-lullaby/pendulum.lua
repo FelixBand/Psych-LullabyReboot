@@ -241,6 +241,7 @@ end
 local LR_RECORD = true
 local lrOnline = type(_G.playsAsBF) == 'function'      -- Psych Online
 local lrReplaying = false
+local lrHasData = false                              -- the replay was recorded with these scripts (has an INIT marker)
 local lrEvents = {}                                    -- { {t = ms, kind = 'KEY', payload = 'A'}, ... } in recorded order
 
 local function lrRecord(t, kind, payload)
@@ -271,7 +272,9 @@ local function lrLoad()
     local s = getVar('lrRows')
     for row in string.gmatch(type(s) == 'string' and s or '', '[^\n]+') do
         local t, kind, payload = string.match(row, '^([^|]+)|LR:(%a+):(.*)$')
-        if t then table.insert(lrEvents, { t = tonumber(t), kind = kind, payload = payload }) end
+        if t then
+            if kind == 'INIT' then lrHasData = true else table.insert(lrEvents, { t = tonumber(t), kind = kind, payload = payload }) end
+        end
     end
     debugPrint('[Lullaby replay] ' .. #lrEvents .. ' recorded mechanic events found')
 end
@@ -729,7 +732,7 @@ local function updateServer(elapsed, ms)
 	end
 
 	local hittable = isHittable(ms)
-	if lrReplaying and #lrHits > 0 then
+	if lrReplaying and lrHasData then
 		-- replay: press exactly when the recording did, judged at the recorded time
 		while lrHitIdx <= #lrHits and lrHits[lrHitIdx] <= ms do
 			local t = lrHits[lrHitIdx]
@@ -797,8 +800,9 @@ end
 
 function onCreatePost()
 	lrLoad()
+	lrRecord(0, 'INIT', 1)
 	if lrReplaying then lrBuildHits() end
-	if getModSetting('mechanics') == 'Baby' then
+	if not lrReplaying and getModSetting('mechanics') == 'Baby' then   -- the viewer's own baby mode must not touch a replay
 		BABY_MODE = true
 	end
 	if TRANCE_GF_CHARACTER then addCharacterToList(TRANCE_GF_CHARACTER, GF_CHAR_TYPE == 'bf' and 'boyfriend' or 'girlfriend') end
