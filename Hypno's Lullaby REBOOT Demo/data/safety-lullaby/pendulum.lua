@@ -252,20 +252,28 @@ end
 
 local function lrLoad()
     if not lrOnline then return end
-    lrReplaying = runHaxeCode('return game.replayPlayer != null;') == true
-    if not lrReplaying then return end
-    local s = runHaxeCode([[
-        var out = [];
-        for (e in game.replayPlayer.data.inputs) {
-            var id:String = Std.string(e[1]);
-            if (StringTools.startsWith(id, 'LR:')) out.push(Std.string(e[0]) + '|' + id);
+    -- runHaxeCode's return value isn't reliable across builds, so the results go through game.variables (getVar)
+    setVar('lrIsReplay', false)
+    setVar('lrRows', '')
+    runHaxeCode([[
+        var rows = [];
+        if (game.replayPlayer != null) {
+            game.variables.set('lrIsReplay', true);
+            for (e in game.replayPlayer.data.inputs) {
+                var id:String = Std.string(e[1]);
+                if (StringTools.startsWith(id, 'LR:')) rows.push(Std.string(e[0]) + '|' + id);
+            }
         }
-        return out.join('\n');
+        game.variables.set('lrRows', rows.join('\n'));
     ]])
+    lrReplaying = getVar('lrIsReplay') == true
+    if not lrReplaying then return end
+    local s = getVar('lrRows')
     for row in string.gmatch(type(s) == 'string' and s or '', '[^\n]+') do
         local t, kind, payload = string.match(row, '^([^|]+)|LR:(%a+):(.*)$')
         if t then table.insert(lrEvents, { t = tonumber(t), kind = kind, payload = payload }) end
     end
+    debugPrint('[Lullaby replay] ' .. #lrEvents .. ' recorded mechanic events found')
 end
 
 -- replay: the presses that were recorded (from the keyboard, baby mode or botplay alike)

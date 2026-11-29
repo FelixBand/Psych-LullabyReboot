@@ -12,11 +12,10 @@
 -- Time up = Celebi bursts: 1st fail splits the health bar + brings the foreground eyes, 2nd fail = instant death.
 
 -- Baby mode (Mechanics setting = Baby): the game types for you, like LullabyBabyTypingPlayer in the original.
--- The original's bot waits 0.2-1.2 s per key and picks a wrong key 25% of the time, which is slower than the time limit
--- (0.4 s per letter) and fails often. These defaults can't fail; set them back to 0.2 / 1.2 / 0.75 for the original bot.
+-- These are the original's values: 0.2-1.2 s per key and a wrong key 25% of the time, so the bot can fail a challenge.
 local BABY_MODE = false
-local BABY_WAIT_MIN, BABY_WAIT_MAX = 0.12, 0.25   -- seconds between the bot's key presses
-local BABY_SUCCESS_CHANCE = 1.0                   -- chance a press is the right letter
+local BABY_WAIT_MIN, BABY_WAIT_MAX = 0.2, 1.2   -- seconds between the bot's key presses (original values)
+local BABY_SUCCESS_CHANCE = 0.75                  -- chance a press is the right letter
 local BABY_GRACE = 0.3                            -- seconds after the letters light up before a player key can interrupt it
 local babyWait, babyElapsed, babyGrace, babyStopped = 0, 0, 0, false
 
@@ -29,6 +28,78 @@ local function getPlaysAsBF() -- returns true if not playing Psych Online for PE
     end
     
     return true
+end
+
+-- ===== Psych Online replay support ======================================================================
+-- Replays only store the note keys (+ shift/ctrl/alt/space), so letters and bot presses were never in them. While recording
+-- this script adds its own entries to the replay's input list: [songPosition, "LR:<KIND>:<payload>", 0]. The replay player
+-- ignores ids it doesn't know, and on playback this script reads them back, so the replay shows exactly what was recorded.
+-- If a leaderboard upload ever gets rejected because of them, set LR_RECORD to false.
+local LR_RECORD = true
+local lrOnline = type(_G.playsAsBF) == 'function'      -- Psych Online
+local lrReplaying = false
+local lrEvents = {}                                    -- { {t = ms, kind = 'KEY', payload = 'A'}, ... } in recorded order
+
+local function lrRecord(t, kind, payload)
+    if not (LR_RECORD and lrOnline) or lrReplaying then return end
+    setVar('lrPayload', 'LR:' .. kind .. ':' .. tostring(payload))
+    runHaxeCode('if (game.replayRecorder != null) game.replayRecorder.data.inputs.push([' ..
+        string.format('%.3f', t) .. ', game.variables.get("lrPayload"), 0]);')
+end
+
+local function lrLoad()
+    if not lrOnline then return end
+    -- runHaxeCode's return value isn't reliable across builds, so the results go through game.variables (getVar)
+    setVar('lrIsReplay', false)
+    setVar('lrRows', '')
+    runHaxeCode([[
+        var rows = [];
+        if (game.replayPlayer != null) {
+            game.variables.set('lrIsReplay', true);
+            for (e in game.replayPlayer.data.inputs) {
+                var id:String = Std.string(e[1]);
+                if (StringTools.startsWith(id, 'LR:')) rows.push(Std.string(e[0]) + '|' + id);
+            }
+        }
+        game.variables.set('lrRows', rows.join('\n'));
+    ]])
+    lrReplaying = getVar('lrIsReplay') == true
+    if not lrReplaying then return end
+    local s = getVar('lrRows')
+    for row in string.gmatch(type(s) == 'string' and s or '', '[^\n]+') do
+        local t, kind, payload = string.match(row, '^([^|]+)|LR:(%a+):(.*)$')
+        if t then table.insert(lrEvents, { t = tonumber(t), kind = kind, payload = payload }) end
+    end
+    debugPrint('[Lullaby replay] ' .. #lrEvents .. ' recorded mechanic events found')
+end
+
+-- replay: the recorded challenges, in order. Each one = the word, the absolute deadline and every letter that was typed.
+local lrChallenges, lrChallengeIdx, lrCur = nil, 0, nil
+local function lrBuildChallenges()
+    lrChallenges = {}
+    for _, e in ipairs(lrEvents) do
+        if e.kind == 'WORD' then
+            table.insert(lrChallenges, { word = e.payload, keys = {}, keyIdx = 1 })
+        elseif lrChallenges[#lrChallenges] then
+            local c = lrChallenges[#lrChallenges]
+            if e.kind == 'START' then c.deadline = tonumber(e.payload)
+            elseif e.kind == 'KEY' then table.insert(c.keys, { t = e.t, letter = e.payload }) end
+        end
+    end
+end
+local function lrNextChallenge()
+    if not lrReplaying then return nil end
+    lrChallengeIdx = lrChallengeIdx + 1
+    lrCur = lrChallenges and lrChallenges[lrChallengeIdx] or nil
+    return lrCur
+end
+local function lrActive() return lrReplaying and lrCur ~= nil end
+
+-- tell the other Psych Online players how the challenge went (chat message); does nothing offline / in replays
+local function announceTyping(success, word)
+    if lrReplaying or type(_G.isRoomConnected) ~= 'function' or not isRoomConnected() then return end
+    if type(_G.sendChatMessage) ~= 'function' then return end
+    sendChatMessage((success and 'successfully typed "' or 'failed to type "') .. word .. '"!')
 end
 
 ---@param obj string "name of the game object you want to get the current animation duration of"
@@ -103,42 +174,29 @@ local letterShake = {}
 local wordLists = {}
 local usedWords = {}
 
-function sendTypedAlert(success, word) -- cool for PEO
-    if not isRoomConnected() then return end
-
-    local player = getPlayerSelf()
-    local playerName = player.name
-
-    if success then
-        sendMessage('typedAlert',
-            playerName .. ' successfully typed "' .. word .. '"!')
-    else
-        sendMessage('typedAlert',
-            playerName .. ' failed to type "' .. word .. '"!')
-    end
-end
-
-function onCustomMessage(messageType, message)
-    if messageType == 'typedAlert' then
-        debugPrint(message)
-    end
-end
-
 local function babyReset()
     babyElapsed = 0
     babyWait = BABY_WAIT_MIN + getRandomFloat(0, 1) * (BABY_WAIT_MAX - BABY_WAIT_MIN)
 end
 
-function onCreate()
-    addHaxeLibrary('GameClient', 'online')
+-- the ReplayPlayer is created after onCreate but before onCreatePost, so the recorded data can only be read here
+function onCreatePost()
+    lrLoad()
+    if lrReplaying then lrBuildChallenges() end
+end
 
-    runHaxeCode([[
-        createCallback('sendChatMessage', function(message:String) {
-            if (GameClient.isConnected()) {
-                GameClient.send('chat', message);
-            }
-        });
-    ]])
+function onCreate()
+    if lrOnline then   -- the online package only exists in Psych Online
+        addHaxeLibrary('GameClient', 'online')
+
+        runHaxeCode([[
+            createCallback('sendChatMessage', function(message:String) {
+                if (GameClient.isConnected()) {
+                    GameClient.send('chat', message);
+                }
+            });
+        ]])
+    end
 
     if getModSetting('mechanics') == 'Baby' then BABY_MODE = true end
 
@@ -229,11 +287,7 @@ local function endTyping(passed)
         stopSound('celebiFail')
         playAnim('celebi', 'pass', true)
         animEndTimer('celebihide', 'celebi')
-
-        local playerName = getPlayerSelf().name
-
-        sendChatMessage('successfully typed "' .. currentWord .. '"!')
-
+        announceTyping(true, currentWord)
         return
     end
 
@@ -246,11 +300,9 @@ local function endTyping(passed)
         playSound('celebiFail', 1, 'celebiFail')
         playAnim('celebi', 'fail', true)
         animEndTimer('celebihide', 'celebi')
-
-        local playerName = getPlayerSelf().name
-
-        sendChatMessage('failed to type "' .. currentWord .. '"!')
     end
+    -- outside the check above: when the time runs out the tick has already set celebiFailing, so this was never sent
+    announceTyping(false, currentWord)
 
     failCount = failCount + 1
     callOnLuas('fgEyesNextPhase', {})           -- setupAndEvents.lua: the foreground Unown eyes appear
@@ -284,7 +336,9 @@ function onEvent(name, value1, value2)
         -- which word: "=WORD" forces one, otherwise a random one from the list (no repeats until the whole list was used)
         local spec = string.match(value2 or '', '^%s*(.-)%s*$')
         local word = nil
-        if string.sub(spec, 1, 1) == '=' and getRandomBool(75) then
+        local recorded = lrNextChallenge()          -- replay: the word that was really used
+        if recorded then word = recorded.word end
+        if not word and string.sub(spec, 1, 1) == '=' and getRandomBool(75) then
             word = string.upper(string.match(string.sub(spec, 2), '^%s*(.-)%s*$'))
             if not string.find(word, '%a') then word = nil end
         end
@@ -325,6 +379,7 @@ function onEvent(name, value1, value2)
         cancelTimer('end typing')
 
         currentWord = word
+        lrRecord(getSongPosition(), 'WORD', word)
         wordLength = string.len(currentWord)
         typingActive = true
         canType = false
@@ -426,6 +481,8 @@ function onTimerCompleted(tag)
         if not typingActive then return end
         canType = true
         typingDeadline = getSongPosition() / 1000 + typingLimit
+        if lrActive() and lrCur.deadline then typingDeadline = lrCur.deadline end   -- replay: the recorded deadline
+        lrRecord(getSongPosition(), 'START', string.format('%.4f', typingDeadline))
         lastSecond = math.floor(typingLimit - tickOffset)
         for i = 1, wordLength do
             if luaSpriteExists('unownLetter'..i) then -- spaces or other non-letters break it otherwise
@@ -452,6 +509,23 @@ function onTimerCompleted(tag)
                 doTweenY('letterFall'..i, 'unownLetter'..i, getProperty('unownLetter'..i..'.y') + 1100, 0.9, 'expoIn')
             end
         end
+    end
+end
+
+-- one typed letter (from the player, baby mode, botplay or a replay)
+local function pressLetter(letter)
+    lrRecord(getSongPosition(), 'KEY', letter)
+    if letter == currentLetterToType then
+        letterFinished(typingProgress)
+        setTypingProgress(typingProgress + 1)
+        if typingProgress > wordLength then
+            endTyping(true)
+        end
+    else
+        letterShake[typingProgress] = 0
+        setProperty('unownLetter'..typingProgress..'.color', getColorFromHex('333333'))
+        doTweenColor('wrongLetter'..typingProgress, 'unownLetter'..typingProgress, 'FFFFFF', 0.3, 'quadOut')
+        typingPenalty = typingPenalty + mistakePenalty
     end
 end
 
@@ -491,6 +565,19 @@ function onUpdate(elapsed)
 
     if not canType then return end
 
+    -- replay: type the recorded letters. Each one is judged at its own timestamp, so a letter typed just before the
+    -- deadline can't be lost because the replay's frame landed after it.
+    if lrActive() then
+        local keys = lrCur.keys
+        while canType and lrCur.keyIdx <= #keys and keys[lrCur.keyIdx].t <= getSongPosition() do
+            local k = keys[lrCur.keyIdx]
+            lrCur.keyIdx = lrCur.keyIdx + 1
+            if k.t / 1000 >= typingDeadline - typingPenalty then endTyping(false) return end
+            pressLetter(k.letter)
+        end
+        if not canType then return end
+    end
+
     local timeLeft = typingDeadline - typingPenalty - getSongPosition() / 1000
     if timeLeft <= 0 then
         endTyping(false)
@@ -515,25 +602,10 @@ function onUpdate(elapsed)
         lastSecond = second
     end
 
-    -- one typed letter (from the player or from baby mode)
-    local function pressLetter(letter)
-        if letter == currentLetterToType then
-            letterFinished(typingProgress)
-            setTypingProgress(typingProgress + 1)
-            if typingProgress > wordLength then
-                endTyping(true)
-            end
-        else
-            letterShake[typingProgress] = 0
-            setProperty('unownLetter'..typingProgress..'.color', getColorFromHex('333333'))
-            doTweenColor('wrongLetter'..typingProgress, 'unownLetter'..typingProgress, 'FFFFFF', 0.3, 'quadOut')
-            typingPenalty = typingPenalty + mistakePenalty
-        end
-    end
-
-    -- typing (one key per frame)
+    -- typing (one key per frame); a replay types by itself
     local playerPressed = false
     for k = 97, 122 do
+        if lrReplaying then break end   -- watching a replay: the keyboard does nothing
         local key = string.upper(string.char(k))
         if keyboardJustPressed(key) then
             playerPressed = true
@@ -545,7 +617,7 @@ function onUpdate(elapsed)
     -- baby mode / botplay: the game types. In baby mode any key the player presses (after a short grace period) takes over
     -- for this word; botplay never gets interrupted.
     local botplay = getProperty('cpuControlled') == true
-    if (BABY_MODE or botplay) and canType then
+    if (BABY_MODE or botplay or (lrReplaying and not lrActive())) and canType and not lrActive() then   -- an old replay without recorded letters is typed by the bot
         if babyGrace > 0 then
             babyGrace = babyGrace - elapsed
         elseif playerPressed and not botplay then
