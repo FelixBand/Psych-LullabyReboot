@@ -17,6 +17,7 @@ local STOP_EASE = 0.75 -- seconds the pendulum takes to ease back to straight af
 
 -- taken from the original
 local HIT_WINDOW_MS = 75.0
+local BABY_OFFSET_MS = 125  -- original baby mode: +-125 ms around the hit time (wider than the window, so it misses sometimes)
 local RETENTION_MAX = 100
 local RETENTION_GAIN = 15
 local RETENTION_LOSS = -15
@@ -214,7 +215,7 @@ local function updateHitTime(ms)
 	local measure, tc = measureAtMs(ms)
 	local nextMeasure = math.floor((measure + 0.5) / 0.5 + 0.5) * 0.5 -- snapped(measure + 0.5, 0.5)
 	nextHitMs = tc.ms + tc.per * (nextMeasure - tc.measure)
-	babyNextHit = nextHitMs + (getRandomFloat(0,1) * 300 - 150)
+	babyNextHit = nextHitMs + (getRandomFloat(0, 1) * 2 - 1) * BABY_OFFSET_MS
 end
 
 local function godotRotation(ms)
@@ -232,7 +233,51 @@ local function isHittable(ms)
 	return math.abs(nextHitMs - ms) <= HIT_WINDOW_MS
 end
 
+-- ===== Psych Online replay support ======================================================================
+-- Replays only store the note keys (+ shift/ctrl/alt/space), so letters and bot presses were never in them. While recording
+-- this script adds its own entries to the replay's input list: [songPosition, "LR:<KIND>:<payload>", 0]. The replay player
+-- ignores ids it doesn't know, and on playback this script reads them back, so the replay shows exactly what was recorded.
+-- If a leaderboard upload ever gets rejected because of them, set LR_RECORD to false.
+local LR_RECORD = true
+local lrOnline = type(_G.playsAsBF) == 'function'      -- Psych Online
+local lrReplaying = false
+local lrEvents = {}                                    -- { {t = ms, kind = 'KEY', payload = 'A'}, ... } in recorded order
+
+local function lrRecord(t, kind, payload)
+    if not (LR_RECORD and lrOnline) or lrReplaying then return end
+    setVar('lrPayload', 'LR:' .. kind .. ':' .. tostring(payload))
+    runHaxeCode('if (game.replayRecorder != null) game.replayRecorder.data.inputs.push([' ..
+        string.format('%.3f', t) .. ', game.variables.get("lrPayload"), 0]);')
+end
+
+local function lrLoad()
+    if not lrOnline then return end
+    lrReplaying = runHaxeCode('return game.replayPlayer != null;') == true
+    if not lrReplaying then return end
+    local s = runHaxeCode([[
+        var out = [];
+        for (e in game.replayPlayer.data.inputs) {
+            var id:String = Std.string(e[1]);
+            if (StringTools.startsWith(id, 'LR:')) out.push(Std.string(e[0]) + '|' + id);
+        }
+        return out.join('\n');
+    ]])
+    for row in string.gmatch(type(s) == 'string' and s or '', '[^\n]+') do
+        local t, kind, payload = string.match(row, '^([^|]+)|LR:(%a+):(.*)$')
+        if t then table.insert(lrEvents, { t = tonumber(t), kind = kind, payload = payload }) end
+    end
+end
+
+-- replay: the presses that were recorded (from the keyboard, baby mode or botplay alike)
+local lrHits, lrHitIdx = {}, 1
+local function lrBuildHits()
+    for _, e in ipairs(lrEvents) do
+        if e.kind == 'HIT' then table.insert(lrHits, e.t) end
+    end
+end
+
 local function hitPendulum(ms)
+	lrRecord(ms, 'HIT', 0)
 	pendulumIsHit = true
 	local hittable = isHittable(ms)
 	retention = clamp(retention + (hittable and RETENTION_GAIN or RETENTION_LOSS), 0, RETENTION_MAX)
@@ -675,8 +720,16 @@ local function updateServer(elapsed, ms)
 		return
 	end
 
-	local autoplay = getProperty('cpuControlled') or not getPlaysAsBF()
 	local hittable = isHittable(ms)
+	if lrReplaying and #lrHits > 0 then
+		-- replay: press exactly when the recording did, judged at the recorded time
+		while lrHitIdx <= #lrHits and lrHits[lrHitIdx] <= ms do
+			local t = lrHits[lrHitIdx]
+			lrHitIdx = lrHitIdx + 1
+			if not pendulumIsHit then hitPendulum(t) end
+		end
+	else
+	local autoplay = getProperty('cpuControlled') or not getPlaysAsBF()
 	if hittable and not pendulumIsHit and autoplay then
 		hitPendulum(ms)
 	end
@@ -694,6 +747,7 @@ local function updateServer(elapsed, ms)
 		if BABY_MODE then babyCooldown = 3.0 end
 		hitPendulum(ms)
 	end
+	end -- replay / live
 
 	local currentMeasure = math.floor(measureAtMs(ms) * 2)
 	if pendulumMeasure ~= currentMeasure and not hittable then
@@ -734,6 +788,8 @@ function onEvent(name, value1, value2)
 end
 
 function onCreatePost()
+	lrLoad()
+	if lrReplaying then lrBuildHits() end
 	if getModSetting('mechanics') == 'Baby' then
 		BABY_MODE = true
 	end
