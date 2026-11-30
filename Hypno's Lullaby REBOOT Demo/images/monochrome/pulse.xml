@@ -1,41 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Created with TexturePacker https://www.codeandweb.com/texturepacker -->
-<!-- $TexturePacker:SmartUpdate:5b317a49091a53ff82ac3000870c3e49:900d0e2fbd8bf148b360249426337849:90471ec5d5e72afc85fdf19052b64471$ -->
-<TextureAtlas imagePath="pulse.png" width="1701" height="3231">
-    <SubTexture name="pulse0000" x="1" y="1074" width="1694" height="1077" frameX="-25" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0001" x="1" y="1074" width="1694" height="1077" frameX="-25" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0002" x="1" y="1074" width="1694" height="1077" frameX="-25" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0003" x="1" y="1074" width="1694" height="1077" frameX="-25" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0004" x="1" y="2153" width="1695" height="1077" frameX="-24" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0005" x="1" y="2153" width="1695" height="1077" frameX="-24" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0006" x="1" y="2153" width="1695" height="1077" frameX="-24" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0007" x="1" y="2153" width="1695" height="1077" frameX="-24" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0008" x="6" y="1" width="1694" height="1071" frameX="-25" frameY="-25" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0009" x="6" y="1" width="1694" height="1071" frameX="-25" frameY="-25" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0010" x="6" y="1" width="1694" height="1071" frameX="-25" frameY="-25" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0011" x="6" y="1" width="1694" height="1071" frameX="-25" frameY="-25" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0012" x="1" y="1074" width="1694" height="1077" frameX="-25" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0013" x="1" y="1074" width="1694" height="1077" frameX="-25" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0014" x="1" y="1074" width="1694" height="1077" frameX="-25" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0015" x="1" y="1074" width="1694" height="1077" frameX="-25" frameY="-19" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0016" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0017" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0018" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0019" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0020" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0021" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0022" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0023" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0024" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0025" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0026" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0027" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0028" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0029" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0030" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0031" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0032" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0033" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0034" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
-    <SubTexture name="pulse0035" x="1" y="1" width="3" height="3" frameX="0" frameY="0" frameWidth="1719" frameHeight="1096"/>
+<!-- $TexturePacker:SmartUpdate:e4356ea0698478a049bc38604ec658e0:a98c0c3610edf7c73b892955010ecaae:720849a6d100e353b5d5e9855caa8e1b$ -->
+<TextureAtlas imagePath="pulse.png" width="3389" height="719">
+    <SubTexture name="pulse0000" x="1131" y="0" width="1129" height="718" frameX="-17" frameY="-13" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0001" x="1131" y="0" width="1129" height="718" frameX="-17" frameY="-13" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0002" x="1131" y="0" width="1129" height="718" frameX="-17" frameY="-13" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0003" x="1131" y="0" width="1129" height="718" frameX="-17" frameY="-13" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0004" x="0" y="0" width="1131" height="719" frameX="-15" frameY="-12" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0005" x="0" y="0" width="1131" height="719" frameX="-15" frameY="-12" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0006" x="0" y="0" width="1131" height="719" frameX="-15" frameY="-12" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0007" x="0" y="0" width="1131" height="719" frameX="-15" frameY="-12" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0008" x="2260" y="0" width="1129" height="713" frameX="-17" frameY="-18" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0009" x="2260" y="0" width="1129" height="713" frameX="-17" frameY="-18" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0010" x="2260" y="0" width="1129" height="713" frameX="-17" frameY="-18" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0011" x="2260" y="0" width="1129" height="713" frameX="-17" frameY="-18" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0012" x="1131" y="0" width="1129" height="718" frameX="-17" frameY="-13" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0013" x="1131" y="0" width="1129" height="718" frameX="-17" frameY="-13" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0014" x="1131" y="0" width="1129" height="718" frameX="-17" frameY="-13" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0015" x="1131" y="0" width="1129" height="718" frameX="-17" frameY="-13" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0016" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0017" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0018" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0019" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0020" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0021" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0022" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0023" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0024" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0025" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0026" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0027" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0028" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0029" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0030" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0031" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0032" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0033" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0034" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
+    <SubTexture name="pulse0035" x="2260" y="713" width="3" height="3" frameX="0" frameY="0" frameWidth="1146" frameHeight="731"/>
 </TextureAtlas>

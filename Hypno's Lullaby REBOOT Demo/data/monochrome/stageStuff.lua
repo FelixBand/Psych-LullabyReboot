@@ -332,7 +332,7 @@ function onCreate()
     addAnimationByIndices('pulse', 'pulse_quick', 'pulse', '0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16', 48, false)
     addAnimationByIndices('pulse', 'pulse_quicker', 'pulse', '4,5,6,7,8,9,10,11,12,13,14,15,16', 72, false)
     setScrollFactor('pulse', 0, 0)
-    scaleObject('pulse', 1.1, 1.1)
+    scaleObject('pulse', 1.65, 1.65)
     setProperty('pulse.alpha', 0)
     addLuaSprite('pulse', false)   -- added first, so it draws behind the eyes
 
@@ -567,7 +567,7 @@ function onUpdate(elapsed)
     local zoom = getProperty('camGame.zoom')
     if zoom ~= lastZoom then
         lastZoom = zoom
-        local s = 2.5 - (zoom * 2)
+        local s = (2.5 - (zoom * 2)) / 0.66667
         setProperty('pulse.scale.x', s)
         setProperty('pulse.scale.y', s)
     end
