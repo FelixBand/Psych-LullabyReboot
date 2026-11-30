@@ -435,8 +435,8 @@ function onCreate()
             ]);
         ]]);
 
-        setShaderFloat('gameHUDblurController', 'sampleCount', 13)
-        setShaderFloat('otherBlurController', 'sampleCount', 13)
+        setShaderFloat('gameHUDblurController', 'sampleCount', 9)
+        setShaderFloat('otherBlurController', 'sampleCount', 9)
     end
 end
 
