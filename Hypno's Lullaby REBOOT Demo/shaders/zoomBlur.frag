@@ -7,11 +7,22 @@ void main()
 {
     vec2 uv = openfl_TextureCoordv;
 
-    // Fixed center of the screen
-    vec2 center = vec2(0.5, 0.5);
-
     // Clamp the sample count to a safe integer range
     float count = clamp(floor(sampleCount + 0.5), 1.0, 32.0);
+
+    // The filter remains attached between blur events. With effectively zero
+    // width every tap samples the same pixel, so return that pixel directly
+    // instead of doing 13 redundant texture reads for every screen pixel.
+    // 0.0001 is sub-pixel at the screen edge and avoids processing tiny tween
+    // remnants without making a visible difference.
+    if (abs(blurWidth) < 0.0001 || count <= 1.0)
+    {
+        gl_FragColor = flixel_texture2D(bitmap, uv);
+        return;
+    }
+
+    // Fixed center of the screen
+    vec2 center = vec2(0.5, 0.5);
 
     vec4 color = vec4(0.0);
     float totalWeight = 0.0;
