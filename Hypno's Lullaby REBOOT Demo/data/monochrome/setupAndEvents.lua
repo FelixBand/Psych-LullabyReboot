@@ -38,8 +38,9 @@ function onCreate()
     setProperty('goldPukeHead.alpha', 0.0001)
     addLuaSprite('goldPukeHead', true)
 
-    makeAnimatedLuaSprite('headrip', 'characters/gold/head_rip', ((getProperty('dad.x') - 43) - 357) + 275, (getProperty('dad.y') - 47) - 59)
+    makeAnimatedLuaSprite('headrip', 'characters/gold/head_rip', ((getProperty('dad.x') - 43) - 357) + 190, (getProperty('dad.y') - 47) - 120)
     addAnimationByPrefix('headrip', 'rip', 'Mono head rip', 24, false)
+    scaleObject('headrip', 1.194, 1.194)
     setProperty('headrip.alpha', 0.0001)
     addLuaSprite('headrip', true)
 
