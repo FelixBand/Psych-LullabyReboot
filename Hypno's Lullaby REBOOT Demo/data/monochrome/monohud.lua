@@ -30,10 +30,6 @@ function onCreate()
     playAnim('mono_healthBarMask', 'full', true)
 end
 
--- Health bar mask.
--- Calling runHaxeCode / runHaxeFunction repeatedly gets slower and slower on some builds (Psych Online 0.14.8),
--- so it is called ONCE here, only to create the clipRect. Every later update uses plain Lua calls:
--- resize the existing rect in place, then re-set the current frame so the engine re-applies the clip.
 local fastPath = false
 local validated = false
 

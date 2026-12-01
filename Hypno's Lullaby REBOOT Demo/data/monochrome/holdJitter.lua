@@ -1,3 +1,5 @@
+-- slop for making characters jitter at different rates when singing hold notes
+
 local INTERVAL_STEPS = 1.425    -- how often the sing animation restarts, in steps. 1 = vanilla, 2 = half speed
 local TIMEOUT_STEPS  = 2.0    -- stop retriggering if no hold piece was hit for this long
 local AFFECT_OPPONENT = true

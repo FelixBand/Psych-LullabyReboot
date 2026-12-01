@@ -1,18 +1,3 @@
--- Monochrome typing mechanic (port of typing_challenge.gd / unown_letter.gd)
---
--- Chart events:
---   "Celebi Appear"            - Celebi rises and sings the Perish Song: notes spiral out of her until the typing starts.
---                                (if you forget it, Unown Typing makes her appear)
---   "Set Unown Typing Delay"   - value1 = seconds between the Unown Typing event and the moment you can start typing
---   "Unown Typing"             - the typing challenge.
---        value1 = seconds you get to type once the letters light up   (empty = 2.5 s + 0.4 s per letter)
---        value2 = word list from UnownWords/ ("Normal", "Hard", ...)  (empty = Normal), or "=SOME WORDS" to force a word
---
--- Right key = next letter, wrong key = the letter shakes and you lose 0.5 s. Whole word = Celebi returns.
--- Time up = Celebi bursts: 1st fail splits the health bar + brings the foreground eyes, 2nd fail = instant death.
-
--- Baby mode (Mechanics setting = Baby): the game types for you, like LullabyBabyTypingPlayer in the original.
--- These are the original's values: 0.2-1.2 s per key and a wrong key 25% of the time, so the bot can fail a challenge.
 local BABY_MODE = false
 local BABY_WAIT_MIN, BABY_WAIT_MAX = 0.2, 1.2   -- seconds between the bot's key presses (original values)
 local BABY_SUCCESS_CHANCE = 0.75                  -- chance a press is the right letter
